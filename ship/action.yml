@@ -1,0 +1,25 @@
+name: Ship a Claude pull request
+description: Guards a pull request from a claude/issue-<n> branch, then merges it behind its required checks, closes the issue and starts the deploy.
+inputs:
+  noreply-email:
+    description: The only commit author email allowed on the branch.
+    required: true
+  deploy-workflow:
+    description: The workflow file started after the merge.
+    default: deploy.yml
+  github-token:
+    description: Token for the gh calls.
+    default: ${{ github.token }}
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: python3 "$GITHUB_ACTION_PATH/ship.py"
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        GH_REPO: ${{ github.repository }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        BASE_BRANCH: ${{ github.event.pull_request.base.ref }}
+        NOREPLY_EMAIL: ${{ inputs.noreply-email }}
+        DEPLOY_WORKFLOW: ${{ inputs.deploy-workflow }}
